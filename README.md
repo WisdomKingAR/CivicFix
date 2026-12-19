@@ -289,5 +289,15 @@ All responses return standard envelopes:
 
 ---
 
+## 👥 Team
+
+| Name | Role |
+|---|---|
+| **Aaryan Raorane** | Backend |
+| **Tejas Kute** | Backend + Frontend |
+| **Shreya Desai** | Frontend |
+
+---
+
 ## 📄 License
 This project is licensed under the [MIT License](LICENSE).
