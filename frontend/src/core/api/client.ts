@@ -10,7 +10,6 @@ export const api = axios.create({
   withCredentials: true,
 });
 
-const ACCESS_TOKEN_KEY = 'civicfix_access_token';
 const REFRESH_TOKEN_KEY = 'civicfix_refresh_token';
 
 let memoryToken: string | null = null;
@@ -19,12 +18,7 @@ export const setAccessToken = (token: string | null) => {
   memoryToken = token;
 };
 
-export const getAccessToken = () => {
-  if (!memoryToken && typeof window !== 'undefined') {
-    memoryToken = localStorage.getItem(ACCESS_TOKEN_KEY);
-  }
-  return memoryToken;
-};
+export const getAccessToken = () => memoryToken;
 
 export const setRefreshToken = (token: string | null) => {
   if (typeof window !== 'undefined') {

@@ -1,6 +1,6 @@
 // src/features/clustering/priority.service.ts
 import { prisma } from '../../core/database/prisma';
-import { ComplaintCategory, ComplaintStatus, Prisma } from '@prisma/client';
+import { ComplaintCategory, Prisma } from '@prisma/client';
 
 const SENSITIVE_RADIUS_HIGH_METERS = 500;
 const SENSITIVE_RADIUS_MED_METERS = 1000;
@@ -42,16 +42,6 @@ export class PriorityService {
     const cluster = await db.complaintCluster.findUnique({
       where: { id: clusterId },
       include: { complaints: { where: { isSpamHeld: false } } },
-    });
-
-    if (!cluster) return 0;
-
-    const activeCount = await db.complaint.count({
-      where: {
-        clusterId,
-        isSpamHeld: false,
-        status: { notIn: [ComplaintStatus.RESOLVED, ComplaintStatus.REJECTED] },
-      },
     });
 
     if (!cluster) return 0;

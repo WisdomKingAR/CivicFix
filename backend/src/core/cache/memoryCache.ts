@@ -44,10 +44,6 @@ class MemoryCache {
     return this.cache.delete(key);
   }
 
-  public clear(): void {
-    this.cache.clear();
-  }
-
   private evictExpired(): void {
     const now = Date.now();
     for (const [key, entry] of this.cache.entries()) {

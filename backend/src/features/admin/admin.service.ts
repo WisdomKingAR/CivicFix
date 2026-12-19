@@ -1,7 +1,6 @@
 // src/features/admin/admin.service.ts
 import { ComplaintCategory, ComplaintStatus, Prisma } from '@prisma/client';
 import { prisma } from '../../core/database/prisma';
-import { memoryCache } from '../../core/cache/memoryCache';
 import { UpdateUserInput } from './admin.schema';
 
 export interface AnalyticsFilters {

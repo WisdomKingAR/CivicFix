@@ -2,7 +2,6 @@
 import { ComplaintStatus } from '@prisma/client';
 import { prisma } from '../../core/database/prisma';
 import { CreateComplaintInput, ConfirmResolutionInput } from './complaints.schema';
-import { sha256 } from '../../core/utils/hash';
 import { SpamService } from '../admin/spam.service';
 import { ClusteringService } from '../clustering/clustering.service';
 import { PriorityService } from '../clustering/priority.service';

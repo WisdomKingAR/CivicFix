@@ -14,10 +14,6 @@ interface CachedAuthUser {
   authorityApproved: boolean;
 }
 
-export function invalidateAuthUser(userId: string): void {
-  memoryCache.del(`authuser:${userId}`);
-}
-
 export const authenticateToken = async (
   req: Request,
   res: Response,

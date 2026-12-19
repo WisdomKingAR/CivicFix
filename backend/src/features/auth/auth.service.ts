@@ -80,10 +80,6 @@ export class AuthService {
       throw new Error('Account is suspended. Please contact an administrator.');
     }
 
-    if (user.isFlagged) {
-      // Still allow login, but inform that account is subject to review
-    }
-
     const tokens = await this.issueTokens({
       id: user.id,
       email: user.email,
@@ -238,17 +234,5 @@ export class AuthService {
       where: { userId, revokedAt: null },
       data: { revokedAt: new Date() },
     });
-  }
-
-  public static generateTokens(payload: AuthUserPayload) {
-    const accessToken = jwt.sign({ ...payload, type: 'access' }, env.JWT_SECRET, {
-      expiresIn: env.JWT_ACCESS_EXPIRES_IN as jwt.SignOptions['expiresIn'],
-    });
-
-    const refreshToken = jwt.sign({ ...payload, type: 'refresh' }, env.JWT_REFRESH_SECRET, {
-      expiresIn: env.JWT_REFRESH_EXPIRES_IN as jwt.SignOptions['expiresIn'],
-    });
-
-    return { accessToken, refreshToken };
   }
 }

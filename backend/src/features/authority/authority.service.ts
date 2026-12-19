@@ -1,4 +1,4 @@
-import { ComplaintCategory, ComplaintStatus, VerificationMethod, RatnaEvent } from '@prisma/client';
+import { ComplaintCategory, ComplaintStatus, VerificationMethod } from '@prisma/client';
 import { prisma } from '../../core/database/prisma';
 import {
   UpdateStatusInput,
@@ -7,7 +7,6 @@ import {
 } from './authority.schema';
 import { AIService } from '../ai/ai.service';
 import { NotificationService } from '../admin/notification.service';
-import { RatnaService } from '../ratna/ratna.service';
 import { AppError } from '../../core/errors/AppError';
 import { MapService } from '../map/map.service';
 import { PriorityService } from '../clustering/priority.service';

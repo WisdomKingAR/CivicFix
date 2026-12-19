@@ -13,7 +13,7 @@ const createRateLimiter = (
     max,
     standardHeaders: true, // Return standard RateLimit headers
     legacyHeaders: false,
-    handler: (req: Request, res: Response) => {
+    handler: (_req: Request, res: Response) => {
       res.status(429).json({
         success: false,
         error: message,

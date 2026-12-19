@@ -3,7 +3,7 @@ import { ComplaintCategory, ComplaintStatus, Prisma } from '@prisma/client';
 import { prisma } from '../../core/database/prisma';
 import { AIService } from '../ai/ai.service';
 
-export const SIMILARITY_THRESHOLD = 0.75;
+const SIMILARITY_THRESHOLD = 0.75;
 const CLUSTER_RADIUS_METERS = 500;
 const AI_FALLBACK_RADIUS_METERS = 100;
 const AI_DEADLINE_MS = 12_000;
@@ -176,15 +176,6 @@ export class ClusteringService {
       data: { complaintCount: count },
     });
     return count;
-  }
-
-  public static async clusterComplaint(complaint: ClusterInputData & { id?: string }) {
-    const matchedId = await this.findMatchingCluster(complaint);
-    return prisma.$transaction(async (tx) => {
-      const res = await this.attachOrCreate(tx, complaint, matchedId);
-      await this.syncClusterCount(tx, res.clusterId);
-      return res;
-    });
   }
 
   public static async syncClusterStatus(clusterId: string): Promise<void> {

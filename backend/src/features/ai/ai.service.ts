@@ -298,17 +298,9 @@ Respond ONLY with valid JSON — no markdown:
       const text = (response.text ?? '').trim();
       const parsed = categorySchema.parse(JSON.parse(text));
 
-      const validCategories = [
-        'POTHOLE',
-        'STREETLIGHT',
-        'GARBAGE',
-        'WATER_LEAKAGE',
-        'ROAD_DAMAGE',
-        'OTHER',
-      ];
       const result: CategoryClassificationResult = {
-        category: validCategories.includes(parsed.category) ? parsed.category : 'OTHER',
-        confidence: typeof parsed.confidence === 'number' ? parsed.confidence : 0.7,
+        category: parsed.category,
+        confidence: parsed.confidence,
         aiAvailable: true,
       };
 
