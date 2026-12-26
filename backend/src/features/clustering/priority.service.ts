@@ -59,7 +59,7 @@ export class PriorityService {
     // 3. Proximity to sensitive locations (25%) via PostGIS ST_Distance query
     let proximityWeight = 0;
     try {
-      const nearResult = await prisma.$queryRaw<Array<{ proximity_weight: number }>>`
+      const nearResult = await db.$queryRaw<Array<{ proximity_weight: number }>>`
         SELECT
           CASE
             WHEN MIN(ST_Distance(
@@ -80,7 +80,7 @@ export class PriorityService {
       }
     } catch (err) {
       // In local dev without active PostGIS extension, fallback to Euclidean distance
-      const sensitiveList = await prisma.sensitiveLocation.findMany();
+      const sensitiveList = await db.sensitiveLocation.findMany();
       for (const loc of sensitiveList) {
         const dLat = (loc.lat - cluster.centroidLat) * 111000; // rough meters
         const dLng =
@@ -115,7 +115,7 @@ export class PriorityService {
 
     const calculatedScore = Math.min(100, Math.max(1, Math.round(rawScore)));
 
-    await prisma.complaintCluster.update({
+    await db.complaintCluster.update({
       where: { id: clusterId },
       data: {
         priorityScore: calculatedScore,
