@@ -32,7 +32,7 @@ frontend/
         ├── analytics/    # CityAnalyticsView & analyticsService
         ├── auth/         # AuthPage & authService
         ├── authority/    # AuthorityTriage, AISimilarityViewer, authorityService
-        ├── complaints/   # CitizenDashboard, ComplaintDetailView, CreateComplaintModal
+        ├── complaints/   # CitizenDashboard, ComplaintDetailView
         ├── home/         # LandingPage
         ├── map/          # LiveMapView & InteractiveMap (Leaflet)
         ├── ratna/        # RatnaView & ratnaService

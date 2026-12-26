@@ -4,6 +4,15 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import type { GeoJsonFeatureCollection, ComplaintCluster, SensitiveLocation } from '../../../core/types';
 
+// Popup, tooltip and icon content is parsed as HTML, so escape every dynamic value.
+const escapeHtml = (value: unknown): string =>
+  String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+
 interface InteractiveMapProps {
   geoJsonData?: GeoJsonFeatureCollection | null;
   clusters?: ComplaintCluster[];
@@ -173,7 +182,7 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
           <div style="color: ${color}; font-size: 10px; text-transform: uppercase; font-weight: 800; letter-spacing: 0.05em; margin-bottom: 4px;">
             ${emoji} ${isHospital ? 'Hospital' : 'School/College'} Zone — 500m Priority
           </div>
-          <div style="font-weight: 700; color: #1e293b; font-size: 13px; line-height: 1.3;">${loc.name}</div>
+          <div style="font-weight: 700; color: #1e293b; font-size: 13px; line-height: 1.3;">${escapeHtml(loc.name)}</div>
           <div style="margin-top: 4px; font-size: 10px; color: #64748b;">Civic complaints within this 500m radius receive maximum proximity priority scoring (+25 pts)</div>
         </div>
       `, { maxWidth: 260 });
@@ -223,7 +232,7 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
             font-size: ${isCluster ? '12px' : '10px'};
             cursor: pointer;
           ">
-            ${isCluster ? props.complaintCount : '📍'}
+            ${isCluster ? escapeHtml(props.complaintCount) : '📍'}
           </div>
         `;
 
@@ -238,31 +247,31 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
         const popupContent = `
           <div style="width: 250px; font-family: 'Inter', sans-serif;">
             <div style="position: relative; height: 120px; border-radius: 8px; overflow: hidden; margin-bottom: 8px; background: #0f172a;">
-              ${props.photoUrl ? `<img src="${props.photoUrl}" style="width: 100%; height: 100%; object-fit: cover;" alt="Incident" />` : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:#475569;font-size:24px;">📷</div>`}
+              ${props.photoUrl ? `<img src="${escapeHtml(props.photoUrl)}" style="width: 100%; height: 100%; object-fit: cover;" alt="Incident" />` : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:#475569;font-size:24px;">📷</div>`}
               <div style="position: absolute; top: 6px; right: 6px; background: rgba(0,0,0,0.75); padding: 2px 8px; border-radius: 99px; font-size: 10px; font-weight: 700; color: ${statusColor}; border: 1px solid ${statusColor};">
-                ${props.status || 'REPORTED'}
+                ${escapeHtml(props.status || 'REPORTED')}
               </div>
             </div>
             <div style="font-weight: 700; font-size: 14px; color: #ffffff; margin-bottom: 4px;">
-              ${(props.category || 'CIVIC ISSUE').replace('_', ' ')}
+              ${escapeHtml((props.category || 'CIVIC ISSUE').replace('_', ' '))}
             </div>
             <p style="font-size: 12px; color: #94a3b8; margin-bottom: 6px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
-              ${props.description || 'No additional description provided.'}
+              ${escapeHtml(props.description || 'No additional description provided.')}
             </p>
             <p style="font-size: 11px; color: #64748b; margin-bottom: 6px;">
-              📍 ${props.address || `${lat.toFixed(4)}, ${lng.toFixed(4)}`}
+              📍 ${escapeHtml(props.address || `${lat.toFixed(4)}, ${lng.toFixed(4)}`)}
             </p>
             ${
               props.priorityScore
                 ? `<div style="display: flex; align-items: center; justify-content: space-between; font-size: 11px; background: rgba(255,255,255,0.08); padding: 4px 8px; border-radius: 6px; font-weight: 600; margin-bottom: 6px;">
                     <span style="color: #cbd5e1;">Priority Score</span>
-                    <span style="color: ${statusColor}; font-weight: 800;">${Math.round(props.priorityScore)}/100</span>
+                    <span style="color: ${statusColor}; font-weight: 800;">${escapeHtml(Math.round(props.priorityScore))}/100</span>
                    </div>`
                 : ''
             }
             ${
               onSelectComplaint && props.id
-                ? `<button id="btn-inspect-${props.id}" style="width: 100%; background: #22c55e; color: #004b1e; font-weight: 700; font-size: 11px; padding: 6px; border-radius: 6px; border: none; cursor: pointer; margin-top: 4px;">
+                ? `<button id="btn-inspect-${escapeHtml(props.id)}" style="width: 100%; background: #22c55e; color: #004b1e; font-weight: 700; font-size: 11px; padding: 6px; border-radius: 6px; border: none; cursor: pointer; margin-top: 4px;">
                     Inspect Incident Details →
                    </button>`
                 : ''
