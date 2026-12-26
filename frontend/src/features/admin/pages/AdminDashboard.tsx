@@ -178,7 +178,9 @@ export const AdminDashboard: React.FC = () => {
             <div>
               <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Avg Resolution Time</div>
               <div className="text-2xl font-black text-slate-900 mt-1">
-                {analytics?.overview?.avgResolutionHours ?? analytics?.avgResolutionHours ?? '18.4'} hrs
+                {(analytics?.overview?.avgResolutionHours ?? analytics?.avgResolutionHours) != null
+                  ? `${analytics?.overview?.avgResolutionHours ?? analytics?.avgResolutionHours} hrs`
+                  : '—'}
               </div>
               <div className="flex items-center gap-1 mt-1 text-xs text-green-700 font-semibold">
                 <Clock className="w-3.5 h-3.5" />
@@ -194,7 +196,9 @@ export const AdminDashboard: React.FC = () => {
             <div>
               <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">SLA Compliance</div>
               <div className="text-2xl font-black text-slate-900 mt-1">
-                {analytics?.overview?.resolutionRate ?? analytics?.slaComplianceRate ?? '94.2'}%
+                {(analytics?.overview?.resolutionRate ?? analytics?.slaComplianceRate) != null
+                  ? `${analytics?.overview?.resolutionRate ?? analytics?.slaComplianceRate}%`
+                  : '—'}
               </div>
               <div className="flex items-center gap-1 mt-1 text-xs text-green-700 font-semibold">
                 <CheckCircle2 className="w-3.5 h-3.5" />

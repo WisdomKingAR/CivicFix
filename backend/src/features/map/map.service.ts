@@ -200,20 +200,51 @@ export class MapService {
   }
 
   /**
+   * Mean hours from submission to the latest RESOLVED entry, over complaints that
+   * are currently resolved. Null when there is nothing to average.
+   */
+  private static async getAvgResolutionHours(): Promise<number | null> {
+    const history = await prisma.statusHistory.findMany({
+      where: {
+        newStatus: ComplaintStatus.RESOLVED,
+        complaint: { status: ComplaintStatus.RESOLVED },
+      },
+      orderBy: { createdAt: 'desc' },
+      select: {
+        complaintId: true,
+        createdAt: true,
+        complaint: { select: { createdAt: true } },
+      },
+    });
+
+    const hours = new Map<string, number>();
+    for (const h of history) {
+      if (!hours.has(h.complaintId)) {
+        hours.set(h.complaintId, (h.createdAt.getTime() - h.complaint.createdAt.getTime()) / 3_600_000);
+      }
+    }
+    if (hours.size === 0) return null;
+
+    const total = [...hours.values()].reduce((sum, value) => sum + value, 0);
+    return Math.round((total / hours.size) * 10) / 10;
+  }
+
+  /**
    * Public summary metrics for landing page counters and community awareness.
    */
   public static async getMapSummary() {
     try {
-      const [total, resolved, inProgress, submitted] = await Promise.all([
+      const [total, resolved, inProgress, submitted, avgResolutionHours] = await Promise.all([
         prisma.complaint.count(),
         prisma.complaint.count({ where: { status: ComplaintStatus.RESOLVED } }),
         prisma.complaint.count({
           where: { status: { in: [ComplaintStatus.IN_PROGRESS, ComplaintStatus.ASSIGNED] } },
         }),
         prisma.complaint.count({ where: { status: ComplaintStatus.SUBMITTED } }),
+        MapService.getAvgResolutionHours(),
       ]);
 
-      const resolutionRate = total > 0 ? Math.round((resolved / total) * 100) : 86;
+      const resolutionRate = total > 0 ? Math.round((resolved / total) * 100) : 0;
 
       return {
         overview: {
@@ -222,7 +253,7 @@ export class MapService {
           inProgressComplaints: inProgress,
           submittedComplaints: submitted,
           resolutionRate,
-          avgResolutionHours: 18.4,
+          avgResolutionHours,
         },
       };
     } catch (prismaErr) {
@@ -233,7 +264,7 @@ export class MapService {
         const resolved = restComplaints.filter((c) => c.status === 'RESOLVED').length;
         const inProgress = restComplaints.filter((c) => ['IN_PROGRESS', 'ASSIGNED'].includes(c.status)).length;
         const submitted = restComplaints.filter((c) => c.status === 'SUBMITTED').length;
-        const resolutionRate = total > 0 ? Math.round((resolved / total) * 100) : 80;
+        const resolutionRate = total > 0 ? Math.round((resolved / total) * 100) : 0;
         return {
           overview: {
             totalComplaints: total,
@@ -241,21 +272,13 @@ export class MapService {
             inProgressComplaints: inProgress,
             submittedComplaints: submitted,
             resolutionRate,
-            avgResolutionHours: 18.4,
+            // status_history is not queried through the REST fallback.
+            avgResolutionHours: null,
           },
         };
       }
 
-      return {
-        overview: {
-          totalComplaints: 142,
-          resolvedComplaints: 118,
-          inProgressComplaints: 24,
-          submittedComplaints: 8,
-          resolutionRate: 86,
-          avgResolutionHours: 18.4,
-        },
-      };
+      throw new Error('Map summary is unavailable.');
     }
   }
 }
