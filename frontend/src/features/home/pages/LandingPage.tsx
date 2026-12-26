@@ -84,9 +84,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   };
 
   const recentFeedItems = features.slice(0, 3);
-  const totalReports = analytics?.overview?.totalComplaints ?? (features.length > 0 ? features.length : 142);
-  const resolutionRate = analytics?.overview?.resolutionRate ?? 86;
-  const avgHours = analytics?.overview?.avgResolutionHours ?? 18.4;
+  const totalReports: number | undefined = analytics?.overview?.totalComplaints;
+  const resolutionRate: number | undefined = analytics?.overview?.resolutionRate;
+  const avgHours: number | null | undefined = analytics?.overview?.avgResolutionHours;
 
   return (
     <div className="animate-fadeIn">
@@ -290,7 +290,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       <section className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div className="stitch-card p-6 flex flex-col gap-2 relative overflow-hidden bg-white">
           <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Registered Complaints</span>
-          <div className="text-3xl font-black text-slate-900">{totalReports.toLocaleString()}</div>
+          <div className="text-3xl font-black text-slate-900">{totalReports?.toLocaleString() ?? '—'}</div>
           <div className="flex items-center gap-1.5 text-xs font-semibold text-green-700 mt-1">
             <TrendingUp className="w-4 h-4" />
             <span>Audited &amp; geo-clustered</span>
@@ -299,7 +299,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
         <div className="stitch-card p-6 flex flex-col gap-2 relative overflow-hidden bg-white">
           <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Resolution Rate</span>
-          <div className="text-3xl font-black text-slate-900">{resolutionRate}%</div>
+          <div className="text-3xl font-black text-slate-900">{resolutionRate != null ? `${resolutionRate}%` : '—'}</div>
           <div className="flex items-center gap-1.5 text-xs font-semibold text-green-700 mt-1">
             <Award className="w-4 h-4" />
             <span>Target: &gt;80% municipal SLA</span>
@@ -308,7 +308,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
         <div className="stitch-card p-6 flex flex-col gap-2 relative overflow-hidden bg-white">
           <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Average Fix Time</span>
-          <div className="text-3xl font-black text-slate-900">{avgHours} hrs</div>
+          <div className="text-3xl font-black text-slate-900">{avgHours != null ? `${avgHours} hrs` : '—'}</div>
           <div className="flex items-center gap-1.5 text-xs font-semibold text-blue-600 mt-1">
             <Clock className="w-4 h-4" />
             <span>Standard target: &lt;24 hours</span>

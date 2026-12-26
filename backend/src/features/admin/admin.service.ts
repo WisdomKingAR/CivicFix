@@ -327,6 +327,7 @@ export class AdminService {
   public static async releaseSpamComplaint(complaintId: string, adminId: string) {
     const complaint = await prisma.complaint.findUnique({ where: { id: complaintId } });
     if (!complaint) throw new Error('Complaint not found.');
+    if (!complaint.isSpamHeld) throw new Error('Complaint is not held for spam review.');
 
     const { ClusteringService } = await import('../clustering/clustering.service');
     const { PriorityService } = await import('../clustering/priority.service');
@@ -339,6 +340,13 @@ export class AdminService {
     });
 
     return prisma.$transaction(async (tx) => {
+      // Claim the hold first so two admin actions cannot both apply.
+      const claimed = await tx.complaint.updateMany({
+        where: { id: complaintId, isSpamHeld: true },
+        data: { isSpamHeld: false },
+      });
+      if (claimed.count === 0) throw new Error('Complaint is not held for spam review.');
+
       const clusterRes = await ClusteringService.attachOrCreate(
         tx,
         { lat: complaint.lat, lng: complaint.lng, category: complaint.category },
@@ -372,20 +380,62 @@ export class AdminService {
   public static async rejectSpamComplaint(complaintId: string, adminId: string) {
     const complaint = await prisma.complaint.findUnique({ where: { id: complaintId } });
     if (!complaint) throw new Error('Complaint not found.');
+    if (!complaint.isSpamHeld) throw new Error('Complaint is not held for spam review.');
 
-    return prisma.complaint.update({
-      where: { id: complaintId },
-      data: {
-        status: ComplaintStatus.REJECTED,
-        statusHistory: {
-          create: {
-            oldStatus: complaint.status,
-            newStatus: ComplaintStatus.REJECTED,
-            changedById: adminId,
-            notes: 'Rejected as spam by admin.',
+    const { ClusteringService } = await import('../clustering/clustering.service');
+    const { PriorityService } = await import('../clustering/priority.service');
+    const { MapService } = await import('../map/map.service');
+
+    const rejected = await prisma.$transaction(async (tx) => {
+      const claimed = await tx.complaint.updateMany({
+        where: { id: complaintId, isSpamHeld: true },
+        data: { isSpamHeld: false },
+      });
+      if (claimed.count === 0) throw new Error('Complaint is not held for spam review.');
+
+      // Spam must not count towards a cluster, so unlink it.
+      const updated = await tx.complaint.update({
+        where: { id: complaintId },
+        data: {
+          status: ComplaintStatus.REJECTED,
+          clusterId: null,
+          isSeed: false,
+          statusHistory: {
+            create: {
+              oldStatus: complaint.status,
+              newStatus: ComplaintStatus.REJECTED,
+              changedById: adminId,
+              notes: 'Rejected as spam by admin.',
+            },
           },
         },
-      },
+      });
+
+      const { clusterId } = complaint;
+      if (clusterId) {
+        const remaining = await ClusteringService.syncClusterCount(tx, clusterId);
+        if (remaining === 0) {
+          await tx.complaintCluster.update({
+            where: { id: clusterId },
+            data: { status: ComplaintStatus.REJECTED },
+          });
+        } else {
+          if (complaint.isSeed) {
+            const next = await tx.complaint.findFirst({
+              where: { clusterId, isSpamHeld: false },
+              orderBy: { createdAt: 'asc' },
+            });
+            if (next) await tx.complaint.update({ where: { id: next.id }, data: { isSeed: true } });
+          }
+          await ClusteringService.syncClusterStatus(clusterId, tx);
+        }
+        await PriorityService.recalculate(clusterId, tx);
+      }
+
+      return updated;
     });
+
+    MapService.invalidateCache();
+    return rejected;
   }
 }

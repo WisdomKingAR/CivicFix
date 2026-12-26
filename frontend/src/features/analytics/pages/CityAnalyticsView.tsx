@@ -43,9 +43,9 @@ export const CityAnalyticsView: React.FC = () => {
   }, [selectedCategory, selectedDistrict]);
 
   const overview = analytics?.overview || {};
-  const total = overview.totalComplaints ?? 0;
-  const resolutionRate = overview.resolutionRate ?? 0;
-  const avgHours = overview.avgResolutionHours ?? 18.4;
+  const total: number | undefined = overview.totalComplaints;
+  const resolutionRate: number | undefined = overview.resolutionRate;
+  const avgHours: number | null | undefined = overview.avgResolutionHours;
   const inProgress = overview.inProgressComplaints ?? 0;
   const resolvedCount = overview.resolvedComplaints ?? 0;
   const underReviewCount = overview.underReviewComplaints ?? 0;
@@ -90,12 +90,12 @@ export const CityAnalyticsView: React.FC = () => {
       // Section 1: Executive Overview
       csvRows.push('EXECUTIVE PERFORMANCE METRICS');
       csvRows.push('Metric,Value,Standard SLA / Target');
-      csvRows.push(`Total Grievances Registered,${total},N/A`);
+      csvRows.push(`Total Grievances Registered,${total ?? 'unavailable'},N/A`);
       csvRows.push(`Resolved Grievances,${resolvedCount},N/A`);
       csvRows.push(`In-Progress Grievances,${inProgress},N/A`);
       csvRows.push(`Under Review / Spam Flagged,${underReviewCount},< 5%`);
-      csvRows.push(`Municipal Resolution Rate,${resolutionRate}%,>= 80% SLA Target`);
-      csvRows.push(`Average Resolution Time,${avgHours} hours,< 24 Hours SLA Standard`);
+      csvRows.push(`Municipal Resolution Rate,${resolutionRate != null ? `${resolutionRate}%` : 'unavailable'},>= 80% SLA Target`);
+      csvRows.push(`Average Resolution Time,${avgHours != null ? `${avgHours} hours` : 'unavailable'},< 24 Hours SLA Standard`);
       csvRows.push(`Flagged / Fraudulent Citizens,${flaggedUsers},Zero Tolerance`);
       csvRows.push('');
 
@@ -183,7 +183,7 @@ export const CityAnalyticsView: React.FC = () => {
               Total Reports
             </span>
             <div className="text-2xl font-black text-slate-900 mt-1">
-              {loading ? '...' : total.toLocaleString()}
+              {loading ? '...' : total?.toLocaleString() ?? '—'}
             </div>
             <div className="flex items-center gap-1 mt-1 text-xs text-green-700 font-semibold">
               <TrendingDown className="w-3.5 h-3.5" />
@@ -201,7 +201,7 @@ export const CityAnalyticsView: React.FC = () => {
               Resolution Rate
             </span>
             <div className="text-2xl font-black text-slate-900 mt-1">
-              {loading ? '...' : `${resolutionRate}%`}
+              {loading ? '...' : resolutionRate != null ? `${resolutionRate}%` : '—'}
             </div>
             <div className="flex items-center gap-1 mt-1 text-xs text-green-700 font-semibold">
               <TrendingUp className="w-3.5 h-3.5" />
@@ -219,7 +219,7 @@ export const CityAnalyticsView: React.FC = () => {
               Avg. Fix Velocity
             </span>
             <div className="text-2xl font-black text-slate-900 mt-1">
-              {loading ? '...' : `${avgHours}h`}
+              {loading ? '...' : avgHours != null ? `${avgHours}h` : '—'}
             </div>
             <div className="flex items-center gap-1 mt-1 text-xs text-slate-500 font-medium">
               <Clock className="w-3.5 h-3.5" />

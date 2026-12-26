@@ -178,10 +178,14 @@ export class ClusteringService {
     return count;
   }
 
-  public static async syncClusterStatus(clusterId: string): Promise<void> {
+  public static async syncClusterStatus(
+    clusterId: string,
+    tx?: Prisma.TransactionClient
+  ): Promise<void> {
     if (!clusterId) return;
+    const db = tx ?? prisma;
 
-    const cluster = await prisma.complaintCluster.findUnique({
+    const cluster = await db.complaintCluster.findUnique({
       where: { id: clusterId },
       include: {
         complaints: {
@@ -209,7 +213,7 @@ export class ClusteringService {
     }
 
     if (cluster.status !== nextStatus) {
-      await prisma.complaintCluster.update({
+      await db.complaintCluster.update({
         where: { id: clusterId },
         data: { status: nextStatus },
       });

@@ -104,7 +104,7 @@ export const AppContent: React.FC = () => {
     if (loading || !user || activeTab !== 'detail' || !detailId) return;
     if (selectedComplaint?.id === detailId) return;
     complaintsService
-      .getComplaintById(detailId)
+      .getById(detailId)
       .then((res) => {
         if (res.data) setSelectedComplaint(res.data);
       })
